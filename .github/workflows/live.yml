@@ -2,6 +2,7 @@
 name: Two emulators
 
 on:
+  workflow_dispatch:
   push:
     branches: ["live/**"]
 
