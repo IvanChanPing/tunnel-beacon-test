@@ -6,6 +6,7 @@ Other end: the `emu` tool. Every action is answered with a picture and the list 
 import os, shlex, subprocess, sys, time, urllib.request
 
 BOX = os.environ["LIVE_BOX"]
+CHANNEL = "-beacon"  # other end: EMU_CHANNEL=-beacon emu ... (another app may be driven at the same time)
 PHONES = ["5554", "5556"]
 phone = PHONES[0]
 
@@ -21,7 +22,7 @@ def upload(path, name):
 def command():
     """The one pending action as (number, arguments)."""
     try:
-        with urllib.request.urlopen(f"{BOX}/trackers/static/emucmd.txt?t={time.time()}", timeout=10) as r:
+        with urllib.request.urlopen(f"{BOX}/trackers/static/emucmd{CHANNEL}.txt?t={time.time()}", timeout=10) as r:
             number, _, rest = r.read().decode().strip().partition(" ")
             return int(number), shlex.split(rest)
     except (OSError, ValueError):
@@ -44,7 +45,7 @@ def answer(number, text):
         with open(name, "w") as f:
             f.write(body)
     for ext in ("png", "xml", "txt"):  # txt last: it tells the other end that the answer is complete
-        upload(f"s.{ext}", f"emulive-{number}.{ext}")
+        upload(f"s.{ext}", f"emulive{CHANNEL}-{number}.{ext}")
     os.replace("s.png", f"live-out/{number}.png")
     os.replace("s.xml", f"live-out/{number}.xml")
 
@@ -74,7 +75,7 @@ def main():
     print("READY, waiting for actions", flush=True)
     with open("ready.txt", "w") as f:
         f.write(f"baseline {last}\n")
-    upload("ready.txt", "emulive-ready.txt")
+    upload("ready.txt", f"emulive{CHANNEL}-ready.txt")
     heard = time.time()
     while time.time() - heard < 900:
         number, args = command()
