@@ -44,8 +44,10 @@ jobs:
           IMAGE="system-images;android-36;google_apis;x86_64"
           (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" emulator platform-tools "$IMAGE" > /dev/null
           export PATH="$ANDROID_HOME/platform-tools:$PATH"; adb version
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"; mkdir -p "$ANDROID_AVD_HOME" # avdmanager would use ~/.config, the emulator ~/.android
           for port in 5554 5556; do
             echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n "phone$port" -k "$IMAGE" -d pixel_7
+            "$ANDROID_HOME/emulator/emulator" -list-avds | grep -x "phone$port"
             setsid "$ANDROID_HOME/emulator/emulator" -avd "phone$port" -port $port -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "emulator$port.log" 2>&1 &
           done
           python3 tools/live_session.py app.apk
