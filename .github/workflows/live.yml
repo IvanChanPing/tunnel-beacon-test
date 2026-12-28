@@ -42,7 +42,8 @@ jobs:
           set -euo pipefail
           sudo chmod 666 /dev/kvm
           IMAGE="system-images;android-36;google_apis;x86_64"
-          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" emulator "$IMAGE" > /dev/null
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" emulator platform-tools "$IMAGE" > /dev/null
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"; adb version
           for port in 5554 5556; do
             echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n "phone$port" -k "$IMAGE" -d pixel_7
             setsid "$ANDROID_HOME/emulator/emulator" -avd "phone$port" -port $port -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "emulator$port.log" 2>&1 &
